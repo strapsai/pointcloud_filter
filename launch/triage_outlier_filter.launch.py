@@ -14,12 +14,18 @@ def generate_launch_description():
     pkg_share = get_package_share_directory("pointcloud_filter")
 
     robot_name = LaunchConfiguration('robot_name', default='spot2')
+    use_sim_time = LaunchConfiguration('use_sim_time', default='false')
 
     # Declare launch arguments
     config_file_arg = DeclareLaunchArgument(
         "config_file",
         default_value=os.path.join(pkg_share, "config", "outlier_filter.yaml"),
         description="Path to the outlier filter configuration file",
+    )
+    use_sim_time_arg = DeclareLaunchArgument(
+        "use_sim_time",
+        default_value="false",
+        description="Use simulation clock from /clock (required for bag replay)",
     )
 
     # Outlier filter node
@@ -29,7 +35,10 @@ def generate_launch_description():
         name="outlier_filter",
         namespace=robot_name,
         output="screen",
-        parameters=[LaunchConfiguration("config_file")],
+        parameters=[
+            LaunchConfiguration("config_file"),
+            {"use_sim_time": use_sim_time},
+        ],
     )
 
-    return LaunchDescription([config_file_arg, outlier_filter_node])
+    return LaunchDescription([config_file_arg, use_sim_time_arg, outlier_filter_node])
